@@ -4,6 +4,11 @@ Proyecto final del curso **CI/CD Tools and Practices** (IBM Skills Network / Cou
 
 El servicio es una API REST en **Flask** que maneja contadores de visitas. El repositorio incluye su pipeline de integración continua en **GitHub Actions** y un pipeline de despliegue continuo en **Tekton** sobre **OpenShift**.
 
+## Objetivo
+
+- Proyecto final del curso de CI/CD: demostrar un **pipeline completo** sobre un servicio chico.
+- **CI** con GitHub Actions (lint con flake8 y tests con pytest y cobertura) y **CD** con Tekton en OpenShift (clonado, tests, build de la imagen y despliegue).
+
 ## Endpoints
 
 | Método | Ruta | Descripción |
@@ -66,6 +71,24 @@ docker run --rm -p 8000:8000 counter-service
 * La imagen Docker pasó a `python:3.12-slim`
 
 > **Nota:** el pipeline de Tekton referencia la tarea `nose` y `bin/setup.sh` instala Python 3.9: los dos dependen del laboratorio del curso y no se modificaron. Para volver a ejecutarlos en ese entorno hay que usar las versiones originales de `requirements.txt`, que siguen en el historial de git.
+
+## Flujo de trabajo con Git
+
+- `main` es la rama estable: siempre compila y pasa los tests.
+- Cada cambio se hace en una rama corta que sale de `main`, con un prefijo según el tipo: `feat/`, `fix/`, `docs/` o `chore/`.
+- Los commits son chicos y describen qué cambia y por qué (por ejemplo, `fix: redondeo de importes negativos`).
+- Se abre un Pull Request contra `main`. GitHub Actions corre lint con `flake8` y los tests con `pytest` y cobertura. Se mergea solo con el CI en verde.
+
+```bash
+git switch main && git pull
+git switch -c feat/mi-cambio
+# cambios + tests; antes de subir, lo mismo que corre el CI:
+flake8 service --count --max-complexity=10 --max-line-length=127 --statistics
+pytest
+git add -A && git commit -m "feat: descripción del cambio"
+git push -u origin feat/mi-cambio
+gh pr create --fill
+```
 
 ## Licencia
 
